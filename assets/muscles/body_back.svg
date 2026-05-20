@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 240">
+  <!-- Body Outline (Professional Proportions) -->
+  <path id="body_outline" d="M50 8 
+    C45 8 42 12 42 18 C42 24 45 28 50 28 C55 28 58 24 58 18 C58 12 55 8 50 8 
+    M42 28 C35 30 28 35 25 45 L20 85 C18 95 16 105 18 115 C20 125 22 135 28 135 L32 135 C35 130 38 125 38 115 L35 150 C34 165 34 180 36 195 L38 230 L50 230 L62 230 L64 195 C66 180 66 165 65 150 L62 115 C62 125 65 130 68 135 L72 135 C78 135 80 125 82 115 C84 105 82 95 80 85 L75 45 C72 35 65 30 58 28 Z" 
+    fill="#333344" stroke="#555566" stroke-width="0.5"/>
+  
+  <!-- Back (Middle/Lower) -->
+  <path id="middle_back" d="M42 45 C45 42 55 42 58 45 L56 75 C52 78 48 78 44 75 Z" fill="#444455" />
+  
+  <!-- Lats -->
+  <path id="lats" d="M35 50 C40 55 42 65 38 85 C32 75 30 65 35 50 Z M65 50 C60 55 58 65 62 85 C68 75 70 65 65 50 Z" fill="#444455" />
+  
+  <!-- Glutes -->
+  <path id="glutes" d="M35 120 C42 130 58 130 65 120 L62 145 C55 150 45 150 38 145 Z" fill="#444455" />
+  
+  <!-- Hamstrings -->
+  <path id="hamstrings" d="M36 150 L48 150 L48 185 L36 185 Z M64 150 L52 150 L52 185 L64 185 Z" fill="#444455" />
+  
+  <!-- Calves -->
+  <path id="calves" d="M38 190 L48 190 L48 220 L38 220 Z M62 190 L52 190 L52 220 L62 220 Z" fill="#444455" />
+
+  <!-- Traps -->
+  <path id="traps" d="M45 28 C48 35 52 35 55 28 L62 45 C50 48 38 45 45 28 Z" fill="#444455" />
+</svg>

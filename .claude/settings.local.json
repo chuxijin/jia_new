@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(flutter analyze:*)",
+      "WebFetch(domain:github.com)",
+      "Bash(tree:*)",
+      "mcp__dart__analyze_files",
+      "Bash(dir /b \"D:\\\\100_Work\\\\101_Program\\\\Proj\\\\jia_new\\\\lib\\\\src\\\\core\")",
+      "Bash(dir /b \"C:\\\\Users\\\\19396\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\D--100-Work-101-Program-Proj-jia-new\\\\tasks\"\")",
+      "Bash(dir /s /b \"D:\\\\100_Work\\\\101_Program\\\\Proj\\\\jia_new\\\\packages\\\\jia_editor\\\\lib\\\\src\\\\core\" \"D:\\\\100_Work\\\\101_Program\\\\Proj\\\\jia_new\\\\packages\\\\jia_editor\\\\lib\\\\src\\\\editor\" \"D:\\\\100_Work\\\\101_Program\\\\Proj\\\\jia_new\\\\packages\\\\jia_editor\\\\lib\\\\src\\\\history\")",
+      "Bash(dir /s /b D:100_Work101_ProgramProjjia_newpackagesjia_editorlibsrccore*.dart D:100_Work101_ProgramProjjia_newpackagesjia_editorlibsrceditor*.dart D:100_Work101_ProgramProjjia_newpackagesjia_editorlibsrchistory*.dart)",
+      "Bash(dir /s /b D:100_Work101_ProgramProjjia_newpackagesjia_editorlibsrc*.dart)",
+      "WebFetch(domain:appflowy.io)",
+      "WebFetch(domain:appflowy.com)",
+      "WebFetch(domain:pub.dev)",
+      "Bash(dir:*)",
+      "Bash(findstr:*)",
+      "Bash(dart analyze:*)",
+      "WebSearch",
+      "Bash(pip show:*)",
+      "Bash(python3:*)",
+      "Bash(python:*)",
+      "Bash(node:*)",
+      "Bash(find:*)",
+      "Bash(cd \"C:\\\\Users\\\\19396\\\\AppData\\\\Local\\\\Pub\\\\Cache\\\\hosted\\\\pub.dev\\\\appflowy_editor-6.2.0\"\" && find . -type f -name \"*.dart \")",
+      "mcp__dart__pub_dev_search",
+      "mcp__dart__pub",
+      "Bash(flutter pub add:*)"
+    ]
+  }
+}

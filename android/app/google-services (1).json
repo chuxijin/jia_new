@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "153642922828",
+    "project_id": "jias-12c9e",
+    "storage_bucket": "jias-12c9e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:153642922828:android:5d7cb12acb1e50339f95e9",
+        "android_client_info": {
+          "package_name": "com.jinchuxi.jia"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNxJlTPQYc2boRlYoGyrbfCxrsR3YGxc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
