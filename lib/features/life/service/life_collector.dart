@@ -3,135 +3,18 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
-import 'package:jia/core/config/env_config.dart';
-import 'package:jia/features/trail/service/amap_location_service.dart';
-import 'package:jia/features/trail/service/device_env_service.dart';
-import 'package:jia/features/trail/service/weather_service.dart';
+import 'package:jia/features/life/model/life_trail_point.dart';
+import 'package:jia/features/life/service/amap_location_service.dart';
+import 'package:jia/features/life/service/device_env_service.dart';
 
-/// 轨迹点数据（完整字段）
-class TrailPointData {
-  const TrailPointData({
-    required this.longitude,
-    required this.latitude,
-    required this.recordedAt,
-    this.accuracy,
-    this.speed,
-    this.bearing,
-    this.altitude,
-    this.address,
-    this.locationName,
-    this.provider,
-    this.adCode,
-    this.country,
-    this.province,
-    this.city,
-    this.district,
-    this.street,
-    this.streetNum,
-    this.cityCode,
-    this.aoiName,
-    this.intervalUsed = 60,
-    this.isMoving = false,
-    this.batteryLevel,
-    this.wifiSsid,
-    this.stepCount,
-    this.weather,
-  });
-
-  final double longitude;
-  final double latitude;
-  final DateTime recordedAt;
-  final double? accuracy;
-  final double? speed;
-  final double? bearing;
-  final double? altitude;
-  final String? address;
-  final String? locationName;
-  final String? provider;
-  final String? adCode;
-  final String? country;
-  final String? province;
-  final String? city;
-  final String? district;
-  final String? street;
-  final String? streetNum;
-  final String? cityCode;
-  final String? aoiName;
-  final int intervalUsed;
-  final bool isMoving;
-  final int? batteryLevel;
-  final String? wifiSsid;
-  final int? stepCount;
-  final String? weather;
-
-  Map<String, dynamic> toJson() => {
-        'longitude': longitude,
-        'latitude': latitude,
-        'recorded_at': recordedAt.toIso8601String(),
-        'accuracy': accuracy,
-        'speed': speed,
-        'bearing': bearing,
-        'altitude': altitude,
-        'address': address,
-        'location_name': locationName,
-        'provider': provider,
-        'aoi_name': aoiName,
-        'country': country,
-        'province': province,
-        'city': city,
-        'district': district,
-        'street': street,
-        'street_num': streetNum,
-        'city_code': cityCode,
-        'ad_code': adCode,
-        'interval_used': intervalUsed,
-        'is_moving': isMoving,
-        'battery_level': batteryLevel,
-        'wifi_ssid': wifiSsid,
-        'step_count': stepCount,
-        'weather': weather,
-      };
-
-  /// 从后端 JSON 反序列化
-  factory TrailPointData.fromJson(Map<String, dynamic> data) {
-    return TrailPointData(
-      longitude: (data['longitude'] as num).toDouble(),
-      latitude: (data['latitude'] as num).toDouble(),
-      recordedAt: DateTime.parse(data['recorded_at'] as String),
-      accuracy: (data['accuracy'] as num?)?.toDouble(),
-      speed: (data['speed'] as num?)?.toDouble(),
-      bearing: (data['bearing'] as num?)?.toDouble(),
-      altitude: (data['altitude'] as num?)?.toDouble(),
-      address: data['address'] as String?,
-      locationName: data['location_name'] as String?,
-      provider: data['provider'] as String?,
-      adCode: data['ad_code'] as String?,
-      country: data['country'] as String?,
-      province: data['province'] as String?,
-      city: data['city'] as String?,
-      district: data['district'] as String?,
-      street: data['street'] as String?,
-      streetNum: data['street_num'] as String?,
-      cityCode: data['city_code'] as String?,
-      aoiName: data['aoi_name'] as String?,
-      intervalUsed: (data['interval_used'] as int?) ?? 60,
-      isMoving: (data['is_moving'] as bool?) ?? false,
-      batteryLevel: data['battery_level'] as int?,
-      wifiSsid: data['wifi_ssid'] as String?,
-      stepCount: data['step_count'] as int?,
-      weather: data['weather'] as String?,
-    );
-  }
-}
-
-/// 轨迹采集管理器（单例）
+/// 生活轨迹采集管理器（单例）
 ///
-/// 负责智能间隔调整、设备环境采集、天气附带和时间排除
-class TrailCollector {
-  TrailCollector._();
+/// 负责智能间隔调整、设备环境采集和时间排除
+class LifeCollector {
+  LifeCollector._();
 
-  static final TrailCollector _instance = TrailCollector._();
-  static TrailCollector get instance => _instance;
+  static final LifeCollector _instance = LifeCollector._();
+  static LifeCollector get instance => _instance;
 
   /// 基础定位间隔（秒）
   final int baseIntervalSec = 60;
@@ -150,15 +33,14 @@ class TrailCollector {
 
   final _locationService = AmapLocationService.instance;
   final _deviceEnvService = DeviceEnvService.instance;
-  final _weatherService = WeatherService.instance;
 
   StreamSubscription<LocationResult>? _subscription;
   Timer? _sleepCheckTimer;
 
-  final _pointsController = StreamController<TrailPointData>.broadcast();
+  final _pointsController = StreamController<LifeTrailPoint>.broadcast();
 
   /// 采集到的轨迹点流
-  Stream<TrailPointData> get pointStream => _pointsController.stream;
+  Stream<LifeTrailPoint> get pointStream => _pointsController.stream;
 
   LocationResult? _lastLocation;
   int _currentIntervalSec = 60;
@@ -173,13 +55,12 @@ class TrailCollector {
     if (_isCollecting) return;
 
     if (_isInSleepTime()) {
-      debugPrint('[Trail] 当前在睡眠时间内，等待唤醒');
+      debugPrint('[Life] 当前在睡眠时间内，等待唤醒');
       _scheduleSleepCheck();
       return;
     }
 
     _deviceEnvService.init();
-    _weatherService.init(webApiKey: EnvConfig.amapWebKey);
 
     _currentIntervalSec = baseIntervalSec;
     await _locationService.startLocation(
@@ -188,7 +69,7 @@ class TrailCollector {
     _subscription = _locationService.locationStream.listen(_onLocation);
     _isCollecting = true;
     _scheduleSleepCheck();
-    debugPrint('[Trail] 开始轨迹采集，间隔: ${_currentIntervalSec}s');
+    debugPrint('[Life] 开始轨迹采集，间隔: ${_currentIntervalSec}s');
   }
 
   /// 停止采集
@@ -201,7 +82,7 @@ class TrailCollector {
     _isCollecting = false;
     _stationaryCount = 0;
     _lastLocation = null;
-    debugPrint('[Trail] 停止轨迹采集');
+    debugPrint('[Life] 停止轨迹采集');
   }
 
   Future<void> _onLocation(LocationResult location) async {
@@ -226,12 +107,7 @@ class TrailCollector {
     // 采集设备环境
     final env = await _deviceEnvService.collect();
 
-    // 天气（内部有 10 分钟节流）
-    if (location.adCode != null && location.adCode!.isNotEmpty) {
-      await _weatherService.updateByAdcode(location.adCode!);
-    }
-
-    final point = TrailPointData(
+    final point = LifeTrailPoint(
       longitude: location.longitude,
       latitude: location.latitude,
       recordedAt: DateTime.now(),
@@ -256,7 +132,6 @@ class TrailCollector {
       batteryLevel: env.batteryLevel,
       wifiSsid: env.wifiSsid,
       stepCount: env.stepCount,
-      weather: _weatherService.currentWeather,
     );
 
     _pointsController.add(point);
@@ -288,7 +163,8 @@ class TrailCollector {
     const earthRadius = 6371000.0;
     final dLat = _toRadians(lat2 - lat1);
     final dLon = _toRadians(lon2 - lon1);
-    final a = sin(dLat / 2) * sin(dLat / 2) +
+    final a =
+        sin(dLat / 2) * sin(dLat / 2) +
         cos(_toRadians(lat1)) *
             cos(_toRadians(lat2)) *
             sin(dLon / 2) *
@@ -327,7 +203,6 @@ class TrailCollector {
   void dispose() {
     stop();
     _deviceEnvService.dispose();
-    _weatherService.dispose();
     _pointsController.close();
   }
 }

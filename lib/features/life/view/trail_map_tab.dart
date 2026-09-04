@@ -7,8 +7,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:x_amap_base/x_amap_base.dart';
 
-import 'package:jia/features/trail/data/trail_repository.dart';
-import 'package:jia/features/trail/service/trail_collector.dart';
+import 'package:jia/features/life/data/life_repository.dart';
+import 'package:jia/features/life/model/life_trail_point.dart';
+import 'package:jia/features/life/service/life_collector.dart';
 
 /// 轨迹地图 Tab（日期范围 + 轨迹回放）
 class TrailMapTab extends StatefulWidget {
@@ -20,15 +21,15 @@ class TrailMapTab extends StatefulWidget {
 
 class _TrailMapTabState extends State<TrailMapTab>
     with AutomaticKeepAliveClientMixin {
-  final _collector = TrailCollector.instance;
-  final _repository = TrailRepository.instance;
+  final _collector = LifeCollector.instance;
+  final _repository = LifeRepository.instance;
 
   AMapController? _mapController;
-  StreamSubscription<TrailPointData>? _pointSub;
+  StreamSubscription<LifeTrailPoint>? _pointSub;
 
   // 日期范围
   late DateTimeRange _dateRange;
-  List<TrailPointData> _points = [];
+  List<LifeTrailPoint> _points = [];
   bool _isLoading = false;
 
   // 地图状态
@@ -50,13 +51,7 @@ class _TrailMapTabState extends State<TrailMapTab>
     final now = DateTime.now();
     _dateRange = DateTimeRange(start: now, end: now);
 
-    AMapInitializer.updatePrivacyAgree(
-      const AMapPrivacyStatement(
-        hasContains: true,
-        hasShow: true,
-        hasAgree: true,
-      ),
-    );
+    // 高德隐私协议已在 bootstrap() 启动时完成(须先于地图引擎初始化)
 
     unawaited(_loadPoints());
     _pointSub = _collector.pointStream.listen(_onNewPoint);
@@ -88,9 +83,10 @@ class _TrailMapTabState extends State<TrailMapTab>
     }
   }
 
-  void _onNewPoint(TrailPointData point) {
+  void _onNewPoint(LifeTrailPoint point) {
     final now = DateTime.now();
-    final inRange = !now.isBefore(_dateRange.start) &&
+    final inRange =
+        !now.isBefore(_dateRange.start) &&
         !now.isAfter(_dateRange.end.add(const Duration(days: 1)));
     if (inRange && mounted && !_isPlaying) {
       setState(() => _points.insert(0, point));
@@ -117,8 +113,8 @@ class _TrailMapTabState extends State<TrailMapTab>
 
   // ─── 地图视野 ────────────────────────────────────
 
-  List<TrailPointData> get _sortedPoints {
-    final sorted = List<TrailPointData>.from(_points)
+  List<LifeTrailPoint> get _sortedPoints {
+    final sorted = List<LifeTrailPoint>.from(_points)
       ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
     return sorted;
   }
@@ -234,13 +230,15 @@ class _TrailMapTabState extends State<TrailMapTab>
   void _onMapTap(LatLng position) {
     if (_points.isEmpty || _isPlaying) return;
 
-    TrailPointData? nearest;
+    LifeTrailPoint? nearest;
     var minDist = double.infinity;
 
     for (final p in _points) {
       final dist = _haversine(
-        position.latitude, position.longitude,
-        p.latitude, p.longitude,
+        position.latitude,
+        position.longitude,
+        p.latitude,
+        p.longitude,
       );
       if (dist < minDist) {
         minDist = dist;
@@ -252,7 +250,7 @@ class _TrailMapTabState extends State<TrailMapTab>
     _showPointCard(nearest);
   }
 
-  void _showPointCard(TrailPointData point) {
+  void _showPointCard(LifeTrailPoint point) {
     final colorScheme = Theme.of(context).colorScheme;
     showModalBottomSheet<void>(
       context: context,
@@ -267,7 +265,8 @@ class _TrailMapTabState extends State<TrailMapTab>
           children: [
             Center(
               child: Container(
-                width: 36, height: 4,
+                width: 36,
+                height: 4,
                 decoration: BoxDecoration(
                   color: colorScheme.outlineVariant,
                   borderRadius: BorderRadius.circular(2),
@@ -279,28 +278,32 @@ class _TrailMapTabState extends State<TrailMapTab>
               children: [
                 Icon(
                   point.isMoving ? Icons.directions_walk : Icons.location_on,
-                  color: colorScheme.primary, size: 18,
+                  color: colorScheme.primary,
+                  size: 18,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    point.locationName ?? point.address ?? '未知位置',
-                    style: Theme.of(context).textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                    point.displayLocation ?? '未知位置',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 Text(
                   _formatTimeFull(point.recordedAt),
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: colorScheme.outline),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: colorScheme.outline),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Wrap(
-              spacing: 8, runSpacing: 4,
+              spacing: 8,
+              runSpacing: 4,
               children: [
                 if (point.accuracy != null)
                   _chip('精度 ${point.accuracy!.toStringAsFixed(0)}m'),
@@ -310,7 +313,6 @@ class _TrailMapTabState extends State<TrailMapTab>
                   _chip('${point.speed!.toStringAsFixed(1)} m/s'),
                 if (point.batteryLevel != null)
                   _chip('🔋 ${point.batteryLevel}%'),
-                if (point.weather != null) _chip('🌤 ${point.weather}'),
                 if (point.wifiSsid != null) _chip('📶 ${point.wifiSsid}'),
               ],
             ),
@@ -335,9 +337,12 @@ class _TrailMapTabState extends State<TrailMapTab>
     const r = 6371000.0;
     final dLat = (lat2 - lat1) * pi / 180;
     final dLon = (lon2 - lon1) * pi / 180;
-    final a = sin(dLat / 2) * sin(dLat / 2) +
-        cos(lat1 * pi / 180) * cos(lat2 * pi / 180) *
-            sin(dLon / 2) * sin(dLon / 2);
+    final a =
+        sin(dLat / 2) * sin(dLat / 2) +
+        cos(lat1 * pi / 180) *
+            cos(lat2 * pi / 180) *
+            sin(dLon / 2) *
+            sin(dLon / 2);
     return r * 2 * atan2(sqrt(a), sqrt(1 - a));
   }
 
@@ -354,54 +359,65 @@ class _TrailMapTabState extends State<TrailMapTab>
         ? sorted.take(_playIndex + 1).toList()
         : sorted;
 
-    final polylineCoords =
-        visiblePoints.map((p) => LatLng(p.latitude, p.longitude)).toList();
+    final polylineCoords = visiblePoints
+        .map((p) => LatLng(p.latitude, p.longitude))
+        .toList();
 
     // 标记
     final markers = <Marker>{};
     if (visiblePoints.isNotEmpty) {
       // 起点
-      markers.add(Marker(
-        position: LatLng(
-            visiblePoints.first.latitude, visiblePoints.first.longitude),
-        infoWindow: InfoWindow(
-          title: '起点',
-          snippet: _formatTimeFull(visiblePoints.first.recordedAt),
+      markers.add(
+        Marker(
+          position: LatLng(
+            visiblePoints.first.latitude,
+            visiblePoints.first.longitude,
+          ),
+          infoWindow: InfoWindow(
+            title: '起点',
+            snippet: _formatTimeFull(visiblePoints.first.recordedAt),
+          ),
         ),
-      ));
+      );
 
       // 回放中：当前位置标记
       if ((_isPlaying || _playIndex > 0) && visiblePoints.length > 1) {
         final current = visiblePoints.last;
-        markers.add(Marker(
-          position: LatLng(current.latitude, current.longitude),
-          infoWindow: InfoWindow(
-            title: current.address ?? '当前位置',
-            snippet: _formatTimeFull(current.recordedAt),
+        markers.add(
+          Marker(
+            position: LatLng(current.latitude, current.longitude),
+            infoWindow: InfoWindow(
+              title: current.address ?? '当前位置',
+              snippet: _formatTimeFull(current.recordedAt),
+            ),
           ),
-        ));
+        );
       } else if (!_isPlaying && _playIndex == 0 && sorted.length > 1) {
         // 非回放：终点
-        markers.add(Marker(
-          position: LatLng(sorted.last.latitude, sorted.last.longitude),
-          infoWindow: InfoWindow(
-            title: '终点',
-            snippet: _formatTimeFull(sorted.last.recordedAt),
+        markers.add(
+          Marker(
+            position: LatLng(sorted.last.latitude, sorted.last.longitude),
+            infoWindow: InfoWindow(
+              title: '终点',
+              snippet: _formatTimeFull(sorted.last.recordedAt),
+            ),
           ),
-        ));
+        );
       }
     }
 
     // 轨迹线
     final polylines = <Polyline>{};
     if (polylineCoords.length >= 2) {
-      polylines.add(Polyline(
-        points: polylineCoords,
-        color: colorScheme.primary,
-        width: 6,
-        capType: CapType.round,
-        joinType: JoinType.round,
-      ));
+      polylines.add(
+        Polyline(
+          points: polylineCoords,
+          color: colorScheme.primary,
+          width: 6,
+          capType: CapType.round,
+          joinType: JoinType.round,
+        ),
+      );
     }
 
     return Stack(
@@ -419,8 +435,10 @@ class _TrailMapTabState extends State<TrailMapTab>
                   : AMapWidget(
                       initialCameraPosition: CameraPosition(
                         target: sorted.isNotEmpty
-                            ? LatLng(sorted.last.latitude,
-                                sorted.last.longitude)
+                            ? LatLng(
+                                sorted.last.latitude,
+                                sorted.last.longitude,
+                              )
                             : const LatLng(30.27, 120.37),
                         zoom: 15,
                       ),
@@ -434,10 +452,10 @@ class _TrailMapTabState extends State<TrailMapTab>
                       tiltGesturesEnabled: true,
                       gestureRecognizers:
                           <Factory<OneSequenceGestureRecognizer>>{
-                        Factory<OneSequenceGestureRecognizer>(
-                          () => EagerGestureRecognizer(),
-                        ),
-                      },
+                            Factory<OneSequenceGestureRecognizer>(
+                              () => EagerGestureRecognizer(),
+                            ),
+                          },
                       myLocationStyleOptions: MyLocationStyleOptions(
                         true,
                         circleFillColor: Colors.transparent,
@@ -499,13 +517,15 @@ class _TrailMapTabState extends State<TrailMapTab>
     );
   }
 
-  Widget _buildTopBar(ColorScheme colorScheme, List<TrailPointData> sorted) {
-    final isSameDay = _dateRange.start.year == _dateRange.end.year &&
+  Widget _buildTopBar(ColorScheme colorScheme, List<LifeTrailPoint> sorted) {
+    final isSameDay =
+        _dateRange.start.year == _dateRange.end.year &&
         _dateRange.start.month == _dateRange.end.month &&
         _dateRange.start.day == _dateRange.end.day;
 
     final now = DateTime.now();
-    final isToday = isSameDay &&
+    final isToday =
+        isSameDay &&
         _dateRange.start.year == now.year &&
         _dateRange.start.month == now.month &&
         _dateRange.start.day == now.day;
@@ -516,7 +536,8 @@ class _TrailMapTabState extends State<TrailMapTab>
     } else if (isSameDay) {
       dateLabel = _formatDate(_dateRange.start);
     } else {
-      dateLabel = '${_formatDate(_dateRange.start)} ~ ${_formatDate(_dateRange.end)}';
+      dateLabel =
+          '${_formatDate(_dateRange.start)} ~ ${_formatDate(_dateRange.end)}';
     }
 
     return Container(
@@ -529,8 +550,10 @@ class _TrailMapTabState extends State<TrailMapTab>
               onTap: _pickDateRange,
               borderRadius: BorderRadius.circular(8),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(8),
@@ -538,8 +561,11 @@ class _TrailMapTabState extends State<TrailMapTab>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.date_range,
-                        size: 16, color: colorScheme.primary),
+                    Icon(
+                      Icons.date_range,
+                      size: 16,
+                      color: colorScheme.primary,
+                    ),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
@@ -552,8 +578,11 @@ class _TrailMapTabState extends State<TrailMapTab>
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Icon(Icons.arrow_drop_down,
-                        size: 18, color: colorScheme.outline),
+                    Icon(
+                      Icons.arrow_drop_down,
+                      size: 18,
+                      color: colorScheme.outline,
+                    ),
                   ],
                 ),
               ),
@@ -575,10 +604,9 @@ class _TrailMapTabState extends State<TrailMapTab>
           const SizedBox(width: 4),
           Text(
             '${_points.length}点',
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: colorScheme.outline),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: colorScheme.outline),
           ),
           const SizedBox(width: 4),
 
@@ -623,7 +651,9 @@ class _TrailMapTabState extends State<TrailMapTab>
   }
 
   Widget _buildPlaybackBar(
-      ColorScheme colorScheme, List<TrailPointData> sorted) {
+    ColorScheme colorScheme,
+    List<LifeTrailPoint> sorted,
+  ) {
     final current = sorted[_playIndex];
     final progress = sorted.length > 1 ? _playIndex / (sorted.length - 1) : 0.0;
 
@@ -698,10 +728,13 @@ class _TrailMapTabState extends State<TrailMapTab>
         customBorder: const CircleBorder(),
         child: Padding(
           padding: const EdgeInsets.all(10),
-          child: Icon(icon, size: 20,
-              color: active
-                  ? colorScheme.onPrimaryContainer
-                  : colorScheme.onSurfaceVariant),
+          child: Icon(
+            icon,
+            size: 20,
+            color: active
+                ? colorScheme.onPrimaryContainer
+                : colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
     );

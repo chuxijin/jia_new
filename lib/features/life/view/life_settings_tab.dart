@@ -4,21 +4,21 @@ import 'package:disable_battery_optimization/disable_battery_optimization.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import 'package:jia/features/trail/data/trail_repository.dart';
-import 'package:jia/features/trail/service/trail_collector.dart';
+import 'package:jia/features/life/data/life_repository.dart';
+import 'package:jia/features/life/service/life_collector.dart';
 
 /// 轨迹设置 Tab
-class TrailSettingsTab extends StatefulWidget {
-  const TrailSettingsTab({super.key});
+class LifeSettingsTab extends StatefulWidget {
+  const LifeSettingsTab({super.key});
 
   @override
-  State<TrailSettingsTab> createState() => _TrailSettingsTabState();
+  State<LifeSettingsTab> createState() => _LifeSettingsTabState();
 }
 
-class _TrailSettingsTabState extends State<TrailSettingsTab>
+class _LifeSettingsTabState extends State<LifeSettingsTab>
     with AutomaticKeepAliveClientMixin {
-  final _collector = TrailCollector.instance;
-  final _repository = TrailRepository.instance;
+  final _collector = LifeCollector.instance;
+  final _repository = LifeRepository.instance;
   int _pendingCount = 0;
 
   // 权限状态
@@ -98,10 +98,9 @@ class _TrailSettingsTabState extends State<TrailSettingsTab>
                 const SizedBox(height: 4),
                 Text(
                   '间隔: ${_collector.currentIntervalSec}秒',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: colorScheme.outline),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: colorScheme.outline),
                 ),
                 const SizedBox(height: 16),
                 FilledButton.tonalIcon(
@@ -116,8 +115,7 @@ class _TrailSettingsTabState extends State<TrailSettingsTab>
                   icon: Icon(
                     _collector.isCollecting ? Icons.stop : Icons.play_arrow,
                   ),
-                  label:
-                      Text(_collector.isCollecting ? '停止采集' : '开始采集'),
+                  label: Text(_collector.isCollecting ? '停止采集' : '开始采集'),
                 ),
               ],
             ),
@@ -154,8 +152,7 @@ class _TrailSettingsTabState extends State<TrailSettingsTab>
                   _batteryOptimized ? '未豁免 — 后台可能被系统杀死' : '已豁免',
                   style: TextStyle(
                     fontSize: 12,
-                    color:
-                        _batteryOptimized ? colorScheme.error : null,
+                    color: _batteryOptimized ? colorScheme.error : null,
                   ),
                 ),
                 trailing: _batteryOptimized
@@ -163,8 +160,11 @@ class _TrailSettingsTabState extends State<TrailSettingsTab>
                         onPressed: _requestBatteryOptimization,
                         child: const Text('去设置'),
                       )
-                    : Icon(Icons.check_circle,
-                        size: 20, color: colorScheme.primary),
+                    : Icon(
+                        Icons.check_circle,
+                        size: 20,
+                        color: colorScheme.primary,
+                      ),
               ),
               // 计步权限
               ListTile(
@@ -184,8 +184,11 @@ class _TrailSettingsTabState extends State<TrailSettingsTab>
                   style: const TextStyle(fontSize: 12),
                 ),
                 trailing: _activityRecognitionGranted
-                    ? Icon(Icons.check_circle,
-                        size: 20, color: colorScheme.primary)
+                    ? Icon(
+                        Icons.check_circle,
+                        size: 20,
+                        color: colorScheme.primary,
+                      )
                     : TextButton(
                         onPressed: _requestActivityRecognition,
                         child: const Text('授权'),
@@ -194,10 +197,12 @@ class _TrailSettingsTabState extends State<TrailSettingsTab>
               // 自启动引导
               ListTile(
                 dense: true,
-                leading: Icon(Icons.autorenew, size: 20,
-                    color: colorScheme.outline),
-                title:
-                    const Text('自启动权限', style: TextStyle(fontSize: 14)),
+                leading: Icon(
+                  Icons.autorenew,
+                  size: 20,
+                  color: colorScheme.outline,
+                ),
+                title: const Text('自启动权限', style: TextStyle(fontSize: 14)),
                 subtitle: const Text(
                   '需在系统设置中手动开启',
                   style: TextStyle(fontSize: 12),
@@ -249,8 +254,11 @@ class _TrailSettingsTabState extends State<TrailSettingsTab>
               children: [
                 Row(
                   children: [
-                    Icon(Icons.info_outline,
-                        size: 16, color: colorScheme.outline),
+                    Icon(
+                      Icons.info_outline,
+                      size: 16,
+                      color: colorScheme.outline,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       '智能间隔说明',
@@ -265,9 +273,9 @@ class _TrailSettingsTabState extends State<TrailSettingsTab>
                   '• 检测到移动立即恢复基础间隔\n'
                   '• 睡眠时段自动暂停',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.outline,
-                        height: 1.6,
-                      ),
+                    color: colorScheme.outline,
+                    height: 1.6,
+                  ),
                 ),
               ],
             ),

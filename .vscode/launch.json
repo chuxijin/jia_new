@@ -29,6 +29,22 @@
       "type": "dart",
       "program": "lib/main_production.dart",
       "args": ["--flavor", "production", "--target", "lib/main_production.dart"]
+    },
+    {
+      // x86_64 模拟器专用: 以 arm64 转译运行, 高德地图原生库可正常加载
+      // (默认 x64 进程下地图 SDK 无 x86_64 .so, 打开地图 Tab 会报错刷屏)
+      "name": "Emulator arm64 (map debugging)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_production.dart",
+      "args": [
+        "--flavor",
+        "production",
+        "--target",
+        "lib/main_production.dart",
+        "--target-platform",
+        "android-arm64"
+      ]
     }
   ]
 }

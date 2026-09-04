@@ -35,7 +35,7 @@ class DeviceEnvService {
   void init() {
     _pedometerSub ??= Pedometer.stepCountStream.listen(
       (event) => _latestStepCount = event.steps,
-      onError: (e) => debugPrint('[DeviceEnv] 计步器错误: $e'),
+      onError: (Object e) => debugPrint('[DeviceEnv] 计步器错误: $e'),
     );
   }
 

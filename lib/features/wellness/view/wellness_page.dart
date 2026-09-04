@@ -1,25 +1,28 @@
 import 'package:flutter/material.dart';
 
-import 'package:jia/features/trail/view/trail_list_tab.dart';
-import 'package:jia/features/trail/view/trail_map_tab.dart';
-import 'package:jia/features/trail/view/trail_settings_tab.dart';
+import 'package:jia/core/widgets/user_avatar_button.dart';
+import 'package:jia/features/wellness/view/exercise_tab.dart';
+import 'package:jia/features/wellness/view/food_tab.dart';
+import 'package:jia/features/wellness/view/healthy_tab.dart';
+import 'package:jia/features/wellness/view/items_tab.dart';
 
-/// 轨迹页面 - 包含记录、地图、设置 Tab
-class TrailPage extends StatefulWidget {
-  const TrailPage({super.key});
+/// 生活页面 - 包含物品、健康等 Tab
+class WellnessPage extends StatefulWidget {
+  /// 创建页面
+  const WellnessPage({super.key});
 
   @override
-  State<TrailPage> createState() => _TrailPageState();
+  State<WellnessPage> createState() => _WellnessPageState();
 }
 
-class _TrailPageState extends State<TrailPage>
+class _WellnessPageState extends State<WellnessPage>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
   }
 
   @override
@@ -34,8 +37,10 @@ class _TrailPageState extends State<TrailPage>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('轨迹'),
-        centerTitle: true,
+        title: const Text('生活'),
+        actions: const [
+          UserAvatarButton(),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(36),
           child: Align(
@@ -59,9 +64,10 @@ class _TrailPageState extends State<TrailPage>
               indicatorColor: colorScheme.primary,
               indicatorSize: TabBarIndicatorSize.label,
               tabs: const [
-                Tab(text: '记录', height: 36),
-                Tab(text: '地图', height: 36),
-                Tab(text: '设置', height: 36),
+                Tab(text: '健康', height: 36),
+                Tab(text: '物品', height: 36),
+                Tab(text: '食物', height: 36),
+                Tab(text: '锻炼', height: 36),
               ],
             ),
           ),
@@ -69,10 +75,11 @@ class _TrailPageState extends State<TrailPage>
       ),
       body: TabBarView(
         controller: _tabController,
-        children: const [
-          TrailListTab(),
-          TrailMapTab(),
-          TrailSettingsTab(),
+        children: [
+          HealthyTab(),
+          const ItemsTab(),
+          const FoodTab(),
+          const ExerciseTab(),
         ],
       ),
     );

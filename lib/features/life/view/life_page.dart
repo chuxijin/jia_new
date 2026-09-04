@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'package:jia/core/widgets/modern_tab_bar.dart';
 import 'package:jia/core/widgets/user_avatar_button.dart';
-import 'package:jia/features/life/view/exercise_tab.dart';
-import 'package:jia/features/life/view/food_tab.dart';
-import 'package:jia/features/life/view/items_tab.dart';
+import 'package:jia/features/life/view/daily_review_tab.dart';
+import 'package:jia/features/life/view/event_timeline_tab.dart';
+import 'package:jia/features/life/view/life_settings_tab.dart';
+import 'package:jia/features/life/view/trail_map_tab.dart';
 
-/// 生活页面 - 包含物品、健康等 Tab
+/// 生活记录页面 - 包含时间线、回顾、地图、设置 Tab
 class LifePage extends StatefulWidget {
   /// 创建页面
   const LifePage({super.key});
@@ -21,7 +23,7 @@ class _LifePageState extends State<LifePage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
   }
 
   @override
@@ -32,51 +34,45 @@ class _LifePageState extends State<LifePage>
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Scaffold(
       appBar: AppBar(
-        title: const Text('生活'),
+        title: const Text('生活记录'),
         actions: const [
           UserAvatarButton(),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(36),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: TabBar(
-              controller: _tabController,
-              tabAlignment: TabAlignment.start,
-              isScrollable: true,
-              dividerHeight: 0,
-              labelPadding: const EdgeInsets.symmetric(horizontal: 16),
-              labelStyle: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
-              unselectedLabelStyle: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.normal,
-              ),
-              labelColor: colorScheme.primary,
-              unselectedLabelColor: colorScheme.onSurfaceVariant,
-              indicatorColor: colorScheme.primary,
-              indicatorSize: TabBarIndicatorSize.label,
-              tabs: const [
-                Tab(text: '物品', height: 36),
-                Tab(text: '食物', height: 36),
-                Tab(text: '锻炼', height: 36),
-              ],
+        bottom: ModernSegmentedTabBar(
+          controller: _tabController,
+          tabs: const [
+            ModernTabItem(
+              label: '时间线',
+              icon: Icons.timeline_outlined,
+              selectedIcon: Icons.timeline_rounded,
             ),
-          ),
+            ModernTabItem(
+              label: '回顾',
+              icon: Icons.auto_stories_outlined,
+              selectedIcon: Icons.auto_stories_rounded,
+            ),
+            ModernTabItem(
+              label: '地图',
+              icon: Icons.map_outlined,
+              selectedIcon: Icons.map_rounded,
+            ),
+            ModernTabItem(
+              label: '设置',
+              icon: Icons.tune_outlined,
+              selectedIcon: Icons.tune_rounded,
+            ),
+          ],
         ),
       ),
       body: TabBarView(
         controller: _tabController,
         children: const [
-          ItemsTab(),
-          FoodTab(),
-          ExerciseTab(),
+          EventTimelineTab(),
+          DailyReviewTab(),
+          TrailMapTab(),
+          LifeSettingsTab(),
         ],
       ),
     );

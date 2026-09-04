@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jia/core/api/api_endpoints.dart';
+import 'package:jia/core/widgets/micro_interactions/micro_interactions.dart';
 import 'package:jia/features/food/data/models/food.dart';
 import 'package:jia/features/food/data/repositories/food_repository.dart';
 
@@ -335,20 +336,19 @@ class _FoodTabState extends State<FoodTab> with AutomaticKeepAliveClientMixin {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Transform.scale(
-                scale: 0.8,
-                child: Switch(
-                  value: _isSemanticSearch,
-                  onChanged: (value) {
-                    setState(() => _isSemanticSearch = value);
-                    if (_searchController.text.isNotEmpty) {
-                      unawaited(_performSearch(_searchController.text));
-                    }
-                  },
-                  activeThumbColor: Theme.of(context).colorScheme.primary,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
+              SquashSwitch(
+                value: _isSemanticSearch,
+                width: 44,
+                height: 24,
+                activeColor: Theme.of(context).colorScheme.primary,
+                onChanged: (value) {
+                  setState(() => _isSemanticSearch = value);
+                  if (_searchController.text.isNotEmpty) {
+                    unawaited(_performSearch(_searchController.text));
+                  }
+                },
               ),
+              const SizedBox(height: 2),
               const Text(
                 '语义搜索',
                 style: TextStyle(

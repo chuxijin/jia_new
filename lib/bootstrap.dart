@@ -2,11 +2,14 @@ import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 
+import 'package:amap_map/amap_map.dart';
 import 'package:bloc/bloc.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/widgets.dart';
+import 'package:jia/core/config/env_config.dart';
 import 'package:jia/core/services/push_service.dart';
 import 'package:jia/core/utils/platform_utils.dart';
+import 'package:x_amap_base/x_amap_base.dart';
 
 /// BLoC 观察者
 class AppBlocObserver extends BlocObserver {
@@ -51,6 +54,21 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
   };
 
   Bloc.observer = const AppBlocObserver();
+
+  // 高德地图 SDK 隐私协议: 必须在任何地图引擎初始化之前完成,
+  // 否则 SDK 拒绝加载原生库, 引擎 Handler 会 UnsatisfiedLinkError 刷屏
+  if (Platform.isAndroid || Platform.isIOS) {
+    AMapInitializer.updatePrivacyAgree(
+      const AMapPrivacyStatement(
+        hasContains: true,
+        hasShow: true,
+        hasAgree: true,
+      ),
+    );
+  }
+
+  // 加载持久化的服务器与环境配置
+  await EnvConfig.loadFromPrefs();
 
   // 初始化桌面平台数据库
   await PlatformUtils.initializeForDesktop();

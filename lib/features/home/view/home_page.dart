@@ -5,9 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:jia/core/services/update_service.dart';
 import 'package:jia/features/dashboard/view/dashboard_page.dart';
 import 'package:jia/features/life/view/life_page.dart';
-import 'package:jia/features/services/view/services_page.dart';
 import 'package:jia/features/study/view/study_page.dart';
-import 'package:jia/features/trail/view/trail_page.dart';
+import 'package:jia/features/wellness/view/wellness_page.dart';
 
 /// 主页（包含底部导航）
 class HomePage extends StatefulWidget {
@@ -27,7 +26,7 @@ class _HomePageState extends State<HomePage> {
   /// 记录哪些 tab 曾被选中（用于 IndexedStack）
   final Set<int> _visitedIndices = {0};
 
-  static const _pageCount = 5;
+  static const _pageCount = 4;
 
   @override
   void initState() {
@@ -40,10 +39,9 @@ class _HomePageState extends State<HomePage> {
   Widget _buildPage(int index) {
     return switch (index) {
       0 => const DashboardPage(),
-      1 => const TrailPage(),
-      2 => const LifePage(),
-      3 => const ServicesPage(),
-      4 => const StudyPage(),
+      1 => const LifePage(),
+      2 => const WellnessPage(),
+      3 => const StudyPage(),
       _ => const SizedBox.shrink(),
     };
   }
@@ -77,19 +75,14 @@ class _HomePageState extends State<HomePage> {
             label: '首页',
           ),
           NavigationDestination(
-            icon: Icon(Icons.route_outlined),
-            selectedIcon: Icon(Icons.route),
-            label: '轨迹',
+            icon: Icon(Icons.edit_note_outlined),
+            selectedIcon: Icon(Icons.edit_note),
+            label: '记录',
           ),
           NavigationDestination(
             icon: Icon(Icons.favorite_outline),
             selectedIcon: Icon(Icons.favorite),
             label: '生活',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.work_outline),
-            selectedIcon: Icon(Icons.work),
-            label: '工作',
           ),
           NavigationDestination(
             icon: Icon(Icons.school_outlined),

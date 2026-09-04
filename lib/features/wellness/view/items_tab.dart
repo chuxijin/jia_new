@@ -10,6 +10,7 @@ import 'package:jia/features/items/cubit/items_state.dart';
 import 'package:jia/features/items/data/models/item.dart';
 import 'package:jia/features/items/widgets/filter_bar.dart';
 import 'package:jia/features/items/widgets/item_list_tile.dart';
+import 'package:jia/core/widgets/micro_interactions/micro_interactions.dart';
 
 /// 物品 Tab - 用于生活页面的 TabView
 class ItemsTab extends StatefulWidget {
@@ -176,15 +177,14 @@ class _ItemsTabContentState extends State<_ItemsTabContent> {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Transform.scale(
-                scale: 0.8,
-                child: Switch(
-                  value: state.isSemanticSearch,
-                  onChanged: (value) => cubit.setSemanticSearch(enabled: value),
-                  activeThumbColor: Theme.of(context).colorScheme.primary,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
+              SquashSwitch(
+                value: state.isSemanticSearch,
+                width: 44,
+                height: 24,
+                activeColor: Theme.of(context).colorScheme.primary,
+                onChanged: (value) => cubit.setSemanticSearch(enabled: value),
               ),
+              const SizedBox(height: 2),
               const Text(
                 '语义搜索',
                 style: TextStyle(

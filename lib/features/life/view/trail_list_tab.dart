@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import 'package:jia/features/trail/data/trail_repository.dart';
-import 'package:jia/features/trail/service/trail_collector.dart';
+import 'package:jia/features/life/data/life_repository.dart';
+import 'package:jia/features/life/model/life_trail_point.dart';
+import 'package:jia/features/life/service/life_collector.dart';
 
 /// 轨迹记录列表 Tab
 class TrailListTab extends StatefulWidget {
@@ -15,12 +16,12 @@ class TrailListTab extends StatefulWidget {
 
 class _TrailListTabState extends State<TrailListTab>
     with AutomaticKeepAliveClientMixin {
-  final _collector = TrailCollector.instance;
-  final _repository = TrailRepository.instance;
-  StreamSubscription<TrailPointData>? _pointSub;
+  final _collector = LifeCollector.instance;
+  final _repository = LifeRepository.instance;
+  StreamSubscription<LifeTrailPoint>? _pointSub;
 
   DateTime _selectedDate = DateTime.now();
-  final List<TrailPointData> _points = [];
+  final List<LifeTrailPoint> _points = [];
   int _cachedCount = 0;
   bool _isLoading = false;
 
@@ -62,9 +63,9 @@ class _TrailListTabState extends State<TrailListTab>
     }
   }
 
-  void _onNewPoint(TrailPointData point) {
+  void _onNewPoint(LifeTrailPoint point) {
     // Online-First：立即上传
-    unawaited(_repository.uploadPoint(point));
+    unawaited(_repository.uploadPoints([point]));
 
     // 今天的点实时插入列表
     final now = DateTime.now();
@@ -107,7 +108,7 @@ class _TrailListTabState extends State<TrailListTab>
     await _loadPoints();
   }
 
-  void _showPointDetail(TrailPointData point) {
+  void _showPointDetail(LifeTrailPoint point) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -123,7 +124,8 @@ class _TrailListTabState extends State<TrailListTab>
     super.build(context);
     final colorScheme = Theme.of(context).colorScheme;
     final isToday = _isToday(_selectedDate);
-    final dateStr = '${_selectedDate.year}-'
+    final dateStr =
+        '${_selectedDate.year}-'
         '${_selectedDate.month.toString().padLeft(2, '0')}-'
         '${_selectedDate.day.toString().padLeft(2, '0')}';
 
@@ -139,8 +141,10 @@ class _TrailListTabState extends State<TrailListTab>
                 onTap: _pickDate,
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(8),
@@ -148,8 +152,11 @@ class _TrailListTabState extends State<TrailListTab>
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.calendar_today,
-                          size: 16, color: colorScheme.primary),
+                      Icon(
+                        Icons.calendar_today,
+                        size: 16,
+                        color: colorScheme.primary,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         isToday ? '今天' : dateStr,
@@ -158,8 +165,11 @@ class _TrailListTabState extends State<TrailListTab>
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      Icon(Icons.arrow_drop_down,
-                          size: 18, color: colorScheme.outline),
+                      Icon(
+                        Icons.arrow_drop_down,
+                        size: 18,
+                        color: colorScheme.outline,
+                      ),
                     ],
                   ),
                 ),
@@ -167,10 +177,9 @@ class _TrailListTabState extends State<TrailListTab>
               const SizedBox(width: 8),
               Text(
                 '${_points.length} 条',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: colorScheme.outline),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: colorScheme.outline),
               ),
               const Spacer(),
               // 未同步指示
@@ -178,8 +187,10 @@ class _TrailListTabState extends State<TrailListTab>
                 TextButton.icon(
                   onPressed: _isLoading ? null : _retrySync,
                   icon: const Icon(Icons.sync_problem, size: 16),
-                  label: Text('$_cachedCount 未同步',
-                      style: const TextStyle(fontSize: 12)),
+                  label: Text(
+                    '$_cachedCount 未同步',
+                    style: const TextStyle(fontSize: 12),
+                  ),
                   style: TextButton.styleFrom(
                     foregroundColor: colorScheme.error,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -219,44 +230,61 @@ class _TrailListTabState extends State<TrailListTab>
           child: _isLoading && _points.isEmpty
               ? const Center(child: CircularProgressIndicator())
               : _points.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.location_off_outlined,
-                              size: 48,
-                              color:
-                                  colorScheme.outline.withValues(alpha: 0.5)),
-                          const SizedBox(height: 12),
-                          Text(
-                            isToday
-                                ? '还没有轨迹数据\n点击右上角「采集」开始记录'
-                                : '该日期暂无数据',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: colorScheme.outline),
-                          ),
-                        ],
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.location_off_outlined,
+                        size: 48,
+                        color: colorScheme.outline.withValues(alpha: 0.5),
                       ),
-                    )
-                  : RefreshIndicator(
-                      onRefresh: _loadPoints,
-                      child: ListView.separated(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        itemCount: _points.length,
-                        separatorBuilder: (_, __) =>
-                            const Divider(height: 1, indent: 56),
-                        itemBuilder: (context, index) =>
-                            _buildPointTile(_points[index]),
+                      const SizedBox(height: 12),
+                      Text(
+                        isToday ? '还没有轨迹数据\n点击右上角「采集」开始记录' : '该日期暂无数据',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: colorScheme.outline),
                       ),
-                    ),
+                    ],
+                  ),
+                )
+              : RefreshIndicator(
+                  onRefresh: _loadPoints,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    itemCount: _points.length,
+                    separatorBuilder: (_, __) =>
+                        const Divider(height: 1, indent: 56),
+                    itemBuilder: (context, index) =>
+                        _buildPointTile(_points[index]),
+                  ),
+                ),
         ),
       ],
     );
   }
 
-  Widget _buildPointTile(TrailPointData point) {
+  Widget _buildPointTile(LifeTrailPoint point) {
     final colorScheme = Theme.of(context).colorScheme;
     final timeStr = _formatTime(point.recordedAt);
+
+    // 副标题: 有地名时显示地址/区域, 无地名才退回经纬度
+    final String subtitleText;
+    if (point.displayLocation != null) {
+      final region = [
+        if (point.district != null && point.district!.isNotEmpty) point.district,
+        if (point.street != null && point.street!.isNotEmpty) point.street,
+      ].join(' ');
+      subtitleText = [
+        if (region.isNotEmpty) region,
+        if (point.accuracy != null) '精度${point.accuracy!.toStringAsFixed(0)}m',
+      ].join(' · ');
+    } else {
+      subtitleText = [
+        '${point.longitude.toStringAsFixed(4)}, ${point.latitude.toStringAsFixed(4)}',
+        if (point.accuracy != null) '精度${point.accuracy!.toStringAsFixed(0)}m',
+      ].join(' · ');
+    }
 
     return ListTile(
       dense: true,
@@ -275,15 +303,15 @@ class _TrailListTabState extends State<TrailListTab>
         ),
       ),
       title: Text(
-        point.locationName ?? point.address ?? '未知位置',
+        point.displayLocation ?? '未知位置',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 14),
       ),
       subtitle: Text(
-        '${point.longitude.toStringAsFixed(4)}, '
-        '${point.latitude.toStringAsFixed(4)}'
-        '${point.accuracy != null ? '  精度${point.accuracy!.toStringAsFixed(0)}m' : ''}',
+        subtitleText,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(fontSize: 11, color: colorScheme.outline),
       ),
       trailing: Text(
@@ -311,7 +339,7 @@ class _TrailListTabState extends State<TrailListTab>
 class _PointDetailSheet extends StatelessWidget {
   const _PointDetailSheet({required this.point});
 
-  final TrailPointData point;
+  final LifeTrailPoint point;
 
   @override
   Widget build(BuildContext context) {
@@ -349,16 +377,15 @@ class _PointDetailSheet extends StatelessWidget {
                 Text(
                   point.isMoving ? '移动中' : '静止',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const Spacer(),
                 Text(
                   _formatDateTime(point.recordedAt),
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodyMedium
-                      ?.copyWith(color: colorScheme.outline),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
                 ),
               ],
             ),
@@ -382,9 +409,11 @@ class _PointDetailSheet extends StatelessWidget {
               _row(
                 context,
                 '区域',
-                [point.province, point.city, point.district]
-                    .where((s) => s != null && s.isNotEmpty)
-                    .join(' '),
+                [
+                  point.province,
+                  point.city,
+                  point.district,
+                ].where((s) => s != null && s.isNotEmpty).join(' '),
               ),
             ],
             if (point.street != null)
@@ -409,11 +438,39 @@ class _PointDetailSheet extends StatelessWidget {
             if (point.provider != null) _row(context, '来源', point.provider!),
             _row(context, '间隔', '${point.intervalUsed} 秒'),
 
+            // 天气（后端自动关联）
+            if (point.weather != null) ...[
+              const Divider(height: 20),
+              _section(context, '当时天气'),
+              _row(context, '天气', point.weather!.weather),
+              if (point.weather!.temperature != null)
+                _row(
+                  context,
+                  '气温',
+                  '${point.weather!.temperature!.round()}°C'
+                  '${point.weather!.feelsLike != null ? '（体感 ${point.weather!.feelsLike!.round()}°）' : ''}',
+                ),
+              if (point.weather!.humidity != null)
+                _row(context, '湿度', '${point.weather!.humidity}%'),
+              if (point.weather!.windDirection != null)
+                _row(
+                  context,
+                  '风力',
+                  '${point.weather!.windDirection}${point.weather!.windPower ?? ''}',
+                ),
+              if (point.weather!.aqi != null)
+                _row(
+                  context,
+                  '空气质量',
+                  'AQI ${point.weather!.aqi}'
+                  '${point.weather!.airQuality != null ? '（${point.weather!.airQuality}）' : ''}',
+                ),
+            ],
+
             // 设备环境
             if (point.batteryLevel != null ||
                 point.wifiSsid != null ||
-                point.stepCount != null ||
-                point.weather != null) ...[
+                point.stepCount != null) ...[
               const Divider(height: 20),
               _section(context, '设备环境'),
               if (point.batteryLevel != null)
@@ -422,7 +479,6 @@ class _PointDetailSheet extends StatelessWidget {
                 _row(context, 'WiFi', point.wifiSsid!),
               if (point.stepCount != null)
                 _row(context, '步数', '${point.stepCount}'),
-              if (point.weather != null) _row(context, '天气', point.weather!),
             ],
           ],
         ),
@@ -436,9 +492,9 @@ class _PointDetailSheet extends StatelessWidget {
       child: Text(
         title,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.bold,
-            ),
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
@@ -454,8 +510,8 @@ class _PointDetailSheet extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
+                color: Theme.of(context).colorScheme.outline,
+              ),
             ),
           ),
           Expanded(
